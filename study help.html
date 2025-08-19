@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>C++ Practice Tracker – 54 Exercises</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Smooth accordion animation */
+    .accordion-content { max-height: 0; overflow: hidden; transition: max-height 0.25s ease; }
+    .accordion.open .accordion-content { max-height: 1000px; }
+    code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+  <header class="sticky top-0 z-10 bg-white/90 backdrop-blur border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+      <h1 class="text-2xl font-bold">C++ Practice Tracker – 54 Exercises</h1>
+      <div class="flex flex-wrap gap-2 items-center">
+        <button id="exportBtn" class="px-3 py-2 rounded-2xl bg-indigo-600 text-white shadow hover:bg-indigo-700">Export Progress</button>
+        <label class="px-3 py-2 rounded-2xl bg-slate-100 border cursor-pointer shadow-sm hover:bg-slate-200">
+          Import Progress
+          <input id="importInput" type="file" accept="application/json" class="hidden" />
+        </label>
+        <button id="resetBtn" class="px-3 py-2 rounded-2xl bg-rose-600 text-white shadow hover:bg-rose-700">Reset All</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-6">
+    <!-- Search & Stats -->
+    <section class="grid gap-4 md:grid-cols-3 mb-6">
+      <div class="md:col-span-2">
+        <input id="search" type="text" placeholder="Search questions…" class="w-full px-4 py-3 rounded-2xl border border-slate-300 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      </div>
+      <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-sm font-medium text-slate-600">Progress</span>
+          <span id="progressLabel" class="text-sm font-semibold">0 / 54 (0%)</span>
+        </div>
+        <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-3 bg-indigo-600" style="width:0%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Topic Filters -->
+    <section id="filters" class="flex flex-wrap gap-2 mb-4"></section>
+
+    <!-- List Container -->
+    <section id="list" class="space-y-4"></section>
+  </main>
+
+  <footer class="max-w-6xl mx-auto px-4 pb-10 text-center text-sm text-slate-500">
+    Self‑contained study site. Your progress is saved locally in your browser.
+  </footer>
+
+  <script>
+    // --- Data: 54 questions grouped by topic; each with placeholder solution ---
+    const DATA = [
+      {id:1,  topic:"Basics & I/O", title:"Print 'Hello World' on the console", sol:`// Q1 Solution Placeholder\n#include <iostream>\nint main(){ std::cout << "Hello World"; return 0; }`},
+      {id:2,  topic:"Basics & I/O", title:"Read and print a number input by the user", sol:`// Q2 Solution Placeholder\n#include <iostream>\nint main(){ int n; std::cin>>n; std::cout<<n; }`},
+      {id:3,  topic:"Basics & I/O", title:"Print the ASCII value of a character", sol:`// Q3 Solution Placeholder\n// your code here`},
+      {id:4,  topic:"Basics & I/O", title:"Swap two numbers", sol:`// Q4 Solution Placeholder\n// your code here`},
+      {id:5,  topic:"Basics & I/O", title:"Find size of int/float/double/char", sol:`// Q5 Solution Placeholder\n// your code here`},
+      {id:6,  topic:"Basics & I/O", title:"Compute compound interest", sol:`// Q6 Solution Placeholder\n// your code here`},
+      {id:7,  topic:"Basics & I/O", title:"Check if a number is even or odd", sol:`// Q7 Solution Placeholder\n// your code here`},
+      {id:8,  topic:"Basics & I/O", title:"Find largest among three numbers", sol:`// Q8 Solution Placeholder\n// your code here`},
+
+      {id:9,  topic:"Decision-Making & Control", title:"Check if a year is a leap year", sol:`// Q9 Solution Placeholder\n// your code here`},
+      {id:10, topic:"Decision-Making & Control", title:"Determine if a number is prime", sol:`// Q10 Solution Placeholder\n// your code here`},
+      {id:11, topic:"Decision-Making & Control", title:"Check if a number is a palindrome", sol:`// Q11 Solution Placeholder\n// your code here`},
+      {id:12, topic:"Decision-Making & Control", title:"Simple calculator using switch", sol:`// Q12 Solution Placeholder\n// your code here`},
+
+      {id:13, topic:"Recursion & Functions", title:"Reverse a sentence using recursion", sol:`// Q13 Solution Placeholder\n// your code here`},
+      {id:14, topic:"Recursion & Functions", title:"Nth Fibonacci using recursion", sol:`// Q14 Solution Placeholder\n// your code here`},
+      {id:15, topic:"Recursion & Functions", title:"Swap two numbers using a function", sol:`// Q15 Solution Placeholder\n// your code here`},
+
+      {id:16, topic:"Arrays & Matrices", title:"Check if two arrays are equal", sol:`// Q16 Solution Placeholder\n// your code here`},
+      {id:17, topic:"Arrays & Matrices", title:"Average of array elements", sol:`// Q17 Solution Placeholder\n// your code here`},
+      {id:18, topic:"Arrays & Matrices", title:"Find max and min in an array", sol:`// Q18 Solution Placeholder\n// your code here`},
+      {id:19, topic:"Arrays & Matrices", title:"Linear search for an element", sol:`// Q19 Solution Placeholder\n// your code here`},
+      {id:20, topic:"Arrays & Matrices", title:"Right rotate an array by K", sol:`// Q20 Solution Placeholder\n// your code here`},
+      {id:21, topic:"Arrays & Matrices", title:"Sum of diagonals of a matrix", sol:`// Q21 Solution Placeholder\n// your code here`},
+      {id:22, topic:"Arrays & Matrices", title:"Rotate a matrix clockwise by K times", sol:`// Q22 Solution Placeholder\n// your code here`},
+
+      {id:23, topic:"Strings & Patterns", title:"Find the length of a string", sol:`// Q23 Solution Placeholder\n// your code here`},
+      {id:24, topic:"Strings & Patterns", title:"Compare two strings for equality", sol:`// Q24 Solution Placeholder\n// your code here`},
+      {id:25, topic:"Strings & Patterns", title:"Check if a string is a palindrome", sol:`// Q25 Solution Placeholder\n// your code here`},
+      {id:26, topic:"Strings & Patterns", title:"Add two binary strings", sol:`// Q26 Solution Placeholder\n// your code here`},
+      {id:27, topic:"Strings & Patterns", title:"Convert a string to an integer", sol:`// Q27 Solution Placeholder\n// your code here`},
+      {id:28, topic:"Strings & Patterns", title:"Split a string by a delimiter", sol:`// Q28 Solution Placeholder\n// your code here`},
+      {id:29, topic:"Strings & Patterns", title:"Print a full pyramid pattern", sol:`// Q29 Solution Placeholder\n// your code here`},
+      {id:30, topic:"Strings & Patterns", title:"Print a number in large-sized digits", sol:`// Q30 Solution Placeholder\n// your code here`},
+      {id:31, topic:"Strings & Patterns", title:"Print Pascal’s Triangle", sol:`// Q31 Solution Placeholder\n// your code here`},
+
+      {id:32, topic:"Conversions & Sorting", title:"Convert binary to decimal", sol:`// Q32 Solution Placeholder\n// your code here`},
+      {id:33, topic:"Conversions & Sorting", title:"Convert decimal to octal", sol:`// Q33 Solution Placeholder\n// your code here`},
+      {id:34, topic:"Conversions & Sorting", title:"Bubble sort an array", sol:`// Q34 Solution Placeholder\n// your code here`},
+      {id:35, topic:"Conversions & Sorting", title:"Binary search in a sorted array", sol:`// Q35 Solution Placeholder\n// your code here`},
+      {id:36, topic:"Conversions & Sorting", title:"Implement merge sort", sol:`// Q36 Solution Placeholder\n// your code here`},
+
+      {id:37, topic:"Data Structures & OOP Basics", title:"Sort an array of strings lexicographically", sol:`// Q37 Solution Placeholder\n// your code here`},
+      {id:38, topic:"Data Structures & OOP Basics", title:"Store student information using a structure", sol:`// Q38 Solution Placeholder\n// your code here`},
+      {id:39, topic:"Data Structures & OOP Basics", title:"Add two complex numbers", sol:`// Q39 Solution Placeholder\n// your code here`},
+      {id:40, topic:"Data Structures & OOP Basics", title:"Create an interface-like class (simulate Java interface)", sol:`// Q40 Solution Placeholder\n// your code here`},
+
+      {id:41, topic:"File Handling & Exceptions", title:"Create a new file; notify success/failure", sol:`// Q41 Solution Placeholder\n// your code here`},
+      {id:42, topic:"File Handling & Exceptions", title:"Append content from one file to another", sol:`// Q42 Solution Placeholder\n// your code here`},
+      {id:43, topic:"File Handling & Exceptions", title:"List all files in a directory (C++)", sol:`// Q43 Solution Placeholder\n// your code here`},
+      {id:44, topic:"File Handling & Exceptions", title:"Handle division-by-zero exception gracefully", sol:`// Q44 Solution Placeholder\n// your code here`},
+
+      {id:45, topic:"STL & Templates", title:"Copy a vector using std::copy", sol:`// Q45 Solution Placeholder\n// your code here`},
+      {id:46, topic:"STL & Templates", title:"Find max and min in an std::set", sol:`// Q46 Solution Placeholder\n// your code here`},
+      {id:47, topic:"STL & Templates", title:"Generate all permutations of a string using STL", sol:`// Q47 Solution Placeholder\n// your code here`},
+      {id:48, topic:"STL & Templates", title:"Implement a stack using class templates", sol:`// Q48 Solution Placeholder\n// your code here`},
+      {id:49, topic:"STL & Templates", title:"Create a custom vector class (push_back, pop_back, size)", sol:`// Q49 Solution Placeholder\n// your code here`},
+      {id:50, topic:"STL & Templates", title:"Build a custom map container (insert, find, update, erase…)", sol:`// Q50 Solution Placeholder\n// your code here`},
+
+      {id:51, topic:"Linked List & Miscellaneous", title:"Find the middle element of a linked list", sol:`// Q51 Solution Placeholder\n// your code here`},
+      {id:52, topic:"Linked List & Miscellaneous", title:"Print current day, date, and time", sol:`// Q52 Solution Placeholder\n// your code here`},
+      {id:53, topic:"Linked List & Miscellaneous", title:"Print the calendar for a given year", sol:`// Q53 Solution Placeholder\n// your code here`},
+      {id:54, topic:"Linked List & Miscellaneous", title:"Generate 10 random double numbers", sol:`// Q54 Solution Placeholder\n// your code here`},
+    ];
+
+    // --- State & Persistence ---
+    const STORAGE_KEY = 'cpp54_progress_v1';
+    const state = {
+      done: new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')),
+      filter: 'All',
+      query: ''
+    };
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.done]));
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const total = DATA.length;
+      const completed = state.done.size;
+      const pct = Math.round((completed/total)*100);
+      document.getElementById('progressLabel').textContent = `${completed} / ${total} (${pct}%)`;
+      document.getElementById('progressBar').style.width = pct + '%';
+    }
+
+    // --- Rendering ---
+    const listEl = document.getElementById('list');
+    const filtersEl = document.getElementById('filters');
+
+    const topics = ['All', ...Array.from(new Set(DATA.map(q => q.topic)))];
+
+    function renderFilters(){
+      filtersEl.innerHTML = '';
+      topics.forEach(t => {
+        const btn = document.createElement('button');
+        btn.className = 'px-3 py-1.5 rounded-2xl border shadow-sm ' + (state.filter===t? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 hover:bg-slate-100');
+        btn.textContent = t;
+        btn.onclick = () => { state.filter = t; renderList(); };
+        filtersEl.appendChild(btn);
+      });
+    }
+
+    function matches(q){
+      const byTopic = state.filter==='All' || q.topic===state.filter;
+      const byQuery = !state.query || (q.title.toLowerCase().includes(state.query) || String(q.id).includes(state.query));
+      return byTopic && byQuery;
+    }
+
+    function renderList(){
+      listEl.innerHTML = '';
+      const frag = document.createDocumentFragment();
+
+      DATA.filter(matches).forEach(q => {
+        const card = document.createElement('div');
+        card.className = 'accordion bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden';
+
+        const header = document.createElement('div');
+        header.className = 'flex items-start gap-3 p-4 cursor-pointer hover:bg-slate-50';
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = state.done.has(q.id);
+        checkbox.className = 'mt-1 h-5 w-5 accent-indigo-600 rounded';
+        checkbox.onchange = (e)=>{ if(e.target.checked) state.done.add(q.id); else state.done.delete(q.id); save(); };
+
+        const titleWrap = document.createElement('div');
+        titleWrap.className = 'flex-1';
+
+        const title = document.createElement('h3');
+        title.className = 'font-semibold';
+        title.textContent = `Q${q.id}. ${q.title}`;
+
+        const meta = document.createElement('div');
+        meta.className = 'text-xs text-slate-500';
+        meta.textContent = q.topic;
+
+        const toggle = document.createElement('button');
+        toggle.className = 'px-2 py-1 text-sm rounded-lg border border-slate-200 hover:bg-slate-100';
+        toggle.textContent = 'Show Solution';
+
+        header.onclick = (e)=>{
+          if(e.target===checkbox) return; // avoid toggle when clicking checkbox
+          card.classList.toggle('open');
+          toggle.textContent = card.classList.contains('open') ? 'Hide Solution' : 'Show Solution';
+        };
+
+        titleWrap.appendChild(title);
+        titleWrap.appendChild(meta);
+        header.appendChild(checkbox);
+        header.appendChild(titleWrap);
+        header.appendChild(toggle);
+
+        const content = document.createElement('div');
+        content.className = 'accordion-content bg-slate-50 border-t border-slate-200';
+        const inner = document.createElement('div');
+        inner.className = 'p-4';
+
+        const label = document.createElement('div');
+        label.className = 'text-sm font-medium text-slate-600 mb-2';
+        label.textContent = 'Solution:';
+        const pre = document.createElement('pre');
+        pre.className = 'p-3 rounded-xl bg-slate-900 text-slate-100 overflow-auto';
+        const code = document.createElement('code');
+        code.textContent = q.sol;
+        pre.appendChild(code);
+
+        inner.appendChild(label);
+        inner.appendChild(pre);
+        content.appendChild(inner);
+
+        card.appendChild(header);
+        card.appendChild(content);
+        frag.appendChild(card);
+      });
+
+      listEl.appendChild(frag);
+      updateProgress();
+    }
+
+    // Search
+    document.getElementById('search').addEventListener('input', (e)=>{
+      state.query = e.target.value.trim().toLowerCase();
+      renderList();
+    });
+
+    // Export / Import / Reset
+    document.getElementById('exportBtn').onclick = ()=>{
+      const data = { done: [...state.done] };
+      const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'cpp_progress.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    };
+
+    document.getElementById('importInput').addEventListener('change', async (e)=>{
+      const file = e.target.files[0];
+      if(!file) return;
+      const text = await file.text();
+      try{
+        const json = JSON.parse(text);
+        state.done = new Set(Array.isArray(json.done) ? json.done : []);
+        save();
+        renderList();
+      }catch(err){
+        alert('Invalid progress file.');
+      }
+      e.target.value = '';
+    });
+
+    document.getElementById('resetBtn').onclick = ()=>{
+      if(confirm('Reset all progress?')){
+        state.done.clear();
+        save();
+        renderList();
+      }
+    };
+
+    // Init
+    renderFilters();
+    renderList();
+  </script>
+</body>
+</html>
